@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日語單詞大闖關</title>
+    <style>
+        :root {
+            --primary: #58cc02;
+            --primary-hover: #46a302;
+            --secondary: #1cb0f6;
+            --bg-color: #f7f7f7;
+            --text-color: #3c3c3c;
+            --card-bg: #ffffff;
+            --border-radius: 16px;
+            --shadow: 0 4px 0 #e5e5e5;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Hiragino Sans', 'Meiryo', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* 頂部導航與狀態 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #afafaf;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 18px;
+        }
+
+        /* 主選單 */
+        .menu-btn {
+            display: block;
+            width: 100%;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #fff;
+            border: 2px solid #e5e5e5;
+            border-radius: var(--border-radius);
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #e5e5e5;
+            color: var(--text-color);
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+
+        .menu-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .menu-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .menu-btn.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 0 var(--primary-hover);
+        }
+
+        .menu-btn.primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* 遊戲區域 */
+        #game-screen {
+            display: none;
+        }
+
+        .question-box {
+            margin: 30px 0;
+        }
+
+        .question-text {
+            font-size: 40px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            min-height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-card {
+            background: #fff;
+            border: 2px solid #e5e5e5;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            box-shadow: 0 4px 0 #e5e5e5;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .option-card:hover {
+            background: #f7f7f7;
+        }
+
+        .option-card.correct {
+            border-color: var(--primary);
+            background: #d7ffb8;
+            color: var(--primary);
+        }
+
+        .option-card.wrong {
+            border-color: #ff4b4b;
+            background: #ffdfe0;
+            color: #ff4b4b;
+        }
+
+        /* 底部反饋欄 */
+        .feedback-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: #fff;
+            border-top: 2px solid #e5e5e5;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            box-sizing: border-box;
+        }
+
+        .feedback-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .feedback-text.error {
+            color: #ff4b4b;
+        }
+
+        .feedback-sub {
+            font-size: 14px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .next-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--primary-hover);
+            transition: all 0.2s;
+        }
+
+        .next-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .next-btn:disabled {
+            background: #e5e5e5;
+            box-shadow: 0 4px 0 #d1d1d1;
+            cursor: not-allowed;
+        }
+
+        /* 獎章頁面 */
+        #stamps-screen {
+            display: none;
+        }
+
+        .medals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .medal-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border: 2px dashed #e5e5e5;
+            border-radius: var(--border-radius);
+        }
+
+        .medal-item.unlocked {
+            border: 2px solid var(--primary);
+            background: #f0fff0;
+        }
+
+        .medal-icon {
+            width: 60px;
+            height: 60px;
+            background: #ccc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .medal-item.unlocked .medal-icon {
+            background: #fff;
+            font-size: 40px;
+        }
+
+        .medal-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #afafaf;
+        }
+
+        .medal-item.unlocked .medal-name {
+            color: var(--text-color);
+        }
+
+        /* 印章彈出動畫 */
+        .stamp-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 50px;
+            animation: pop 0.5s ease;
+            z-index: 100;
+            display: none;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .hidden { display: none !important; }
+        .back-link { cursor:pointer; font-size:14px; color: #afafaf; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 頂部狀態欄 -->
+        <div class="header">
+            <div class="stats">
+                <div class="stat-item">
+                    <span>🔖</span> <span id="stamp-count">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>🏅</span> <span id="medal-count">0</span>
+                </div>
+            </div>
+            <div id="back-btn" class="hidden back-link">返回主頁 / Home</div>
+        </div>
+
+        <!-- 主選單介面 -->
+        <div id="home-screen">
+            <h1>日語單詞大闖關</h1>
+            <p style="color: #afafaf; margin-bottom: 30px;">平假名・漢字</p>
+            <button class="menu-btn primary" onclick="startGame('learning')">📖 學習模式 / Learning Mode</button>
+            <button class="menu-btn" onclick="startGame('practice')">🎯 練習模式 (連對得印章) / Practice</button>
+            <button class="menu-btn" onclick="showStamps()">🏅 我的獎章 / My Medals</button>
+        </div>
+
+        <!-- 遊戲介面 -->
+        <div id="game-screen">
+            <div class="question-box">
+                <div class="question-text" id="question-text">問題</div>
+                <div class="options-grid" id="options-container">
+                    <!-- 選項由 JS 生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部反饋欄 -->
+        <div class="feedback-bar" id="feedback-bar">
+            <div class="feedback-content">
+                <div class="feedback-text" id="feedback-text">正解！</div>
+                <div class="feedback-sub" id="feedback-sub"></div>
+            </div>
+            <button class="next-btn" id="next-btn" disabled>下一題 / Next</button>
+        </div>
+
+        <!-- 獎章介面 -->
+        <div id="stamps-screen">
+            <h2>我的獎章 / My Medals</h2>
+            <p style="color: #afafaf; font-size: 14px;">每累計 10 個印章即可解鎖一個角色貼紙<br>Collect 10 stamps to unlock a character sticker</p>
+            <div class="medals-grid" id="medals-container">
+                <!-- 獎章由 JS 生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 印章彈出動畫 -->
+    <div class="stamp-display" id="stamp-popup">🔖</div>
+
+    <script>
+        // --- 數據準備 ---
+        const wordData = [
+            // 第1組
+            { kanji: '絵', hiragana: 'え', emoji: '🖼️' },
+            { kanji: '家', hiragana: 'いえ', emoji: '🏠' },
+            { kanji: '足', hiragana: 'あし', emoji: '🦶' },
+            { kanji: '塩', hiragana: 'しお', emoji: '🧂' },
+            { kanji: '牛', hiragana: 'うし', emoji: '🐄' },
+            { kanji: '石', hiragana: 'いし', emoji: '🪨' },
+            // 第2組
+            { kanji: '木', hiragana: 'き', emoji: '🌳' },
+            { kanji: '駅', hiragana: 'えき', emoji: '🚉' }, 
+            { kanji: '池', hiragana: 'いけ', emoji: '🏞️' },
+            { kanji: '鹿', hiragana: 'しか', emoji: '🦌' },
+            { kanji: '靴', hiragana: 'くつ', emoji: '👟' },
+            { kanji: '声', hiragana: 'こえ', emoji: '🗣️' }, 
+            // 第3組
+            { kanji: '椅子', hiragana: 'いす', emoji: '🪑' },
+            { kanji: '傘', hiragana: 'かさ', emoji: '☂️' },
+            { kanji: '汗', hiragana: 'あせ', emoji: '💧' }, 
+            { kanji: '寿司', hiragana: 'すし', emoji: '🍣' },
+            { kanji: '空', hiragana: 'そら', emoji: '☁️' }, 
+            { kanji: '西瓜', hiragana: 'すいか', emoji: '🍉' },
+            // 第4組
+            { kanji: '手', hiragana: 'て', emoji: '✋' },
+            { kanji: '口', hiragana: 'くち', emoji: '👄' },
+            { kanji: '一', hiragana: 'いち', emoji: '1️⃣' },
+            { kanji: '糸', hiragana: 'いと', emoji: '🧵' },
+            { kanji: '太鼓', hiragana: 'たいこ', emoji: '🥁' },
+            { kanji: '机', hiragana: 'つくえ', emoji: '🪵' },
+            // 第5組
+            { kanji: '蟹', hiragana: 'かに', emoji: '🦀' },
+            { kanji: '猫', hiragana: 'ねこ', emoji: '🐱' },
+            { kanji: '犬', hiragana: 'いぬ', emoji: '🐶' },
+            { kanji: 'お金', hiragana: 'おかね', emoji: '💴' },
+            { kanji: '魚', hiragana: 'さかな', emoji: '🐟' },
+            { kanji: '茸', hiragana: 'きのこ', emoji: '🍄' },
+            // 第6組
+            { kanji: '火', hiragana: 'ひ', emoji: '🔥' },
+            { kanji: '笛', hiragana: 'ふえ', emoji: '🪈' },
+            { kanji: '星', hiragana: 'ほし', emoji: '⭐' },
+            { kanji: '船', hiragana: 'ふね', emoji: '🚢' },
+            { kanji: '箸', hiragana: 'はし', emoji: '🥢' },
+            { kanji: '花', hiragana: 'はな', emoji: '🌸' },
+            // 第7組
+            { kanji: '虫', hiragana: 'むし', emoji: '🐞' },
+            { kanji: '雨', hiragana: 'あめ', emoji: '🌧️' },
+            { kanji: '海', hiragana: 'うみ', emoji: '🌊' },
+            { kanji: '馬', hiragana: 'うま', emoji: '🐴' },
+            { kanji: '桃', hiragana: 'もも', emoji: '🍑' },
+            { kanji: '耳', hiragana: 'みみ', emoji: '👂' },
+            // 第8組
+            { kanji: '山', hiragana: 'やま', emoji: '⛰️' }, 
+            { kanji: '雪', hiragana: 'ゆき', emoji: '❄️' },
+            { kanji: '野菜', hiragana: 'やさい', emoji: '🥬' }, 
+            { kanji: '雛', hiragana: 'ひよこ', emoji: '🐥' },
+            { kanji: '屋根', hiragana: 'やね', emoji: '🏠' },
+            { kanji: '部屋', hiragana: 'へや', emoji: '🛏️' }, 
+            // 第9組
+            { kanji: '列', hiragana: 'れつ', emoji: '🧍🧍🧍' }, 
+            { kanji: '猿', hiragana: 'さる', emoji: '🐒' },
+            { kanji: '海苔', hiragana: 'のり', emoji: '🍙' }, 
+            { kanji: '六', hiragana: 'ろく', emoji: '6️⃣' },
+            { kanji: '桜', hiragana: 'さくら', emoji: '🌸' },
+            { kanji: '車', hiragana: 'くるま', emoji: '🚗' },
+            // 第10組
+            { kanji: '川', hiragana: 'かわ', emoji: '🏞️' },
+            { kanji: '鰐', hiragana: 'わに', emoji: '🐊' },
+            { kanji: '浮き輪', hiragana: 'うきわ', emoji: '🛟' },
+            { kanji: '向日葵', hiragana: 'ひまわり', emoji: '🌻' },
+            { kanji: '本', hiragana: 'ほん', emoji: '📚' },
+            { kanji: '蜜柑', hiragana: 'みかん', emoji: '🍊' }
+        ];
+
+        // --- 遊戲狀態 ---
+        let currentMode = 'learning';
+        let currentQuestion = null;
+        let currentQuestionType = 'hiragana_to_image'; 
+        let streak = 0; 
+        let stamps = parseInt(localStorage.getItem('jp_game_stamps_trad')) || 0;
+        let medals = parseInt(localStorage.getItem('jp_game_medals_trad')) || 0;
+
+        // --- DOM 元素 ---
+        const homeScreen = document.getElementById('home-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const stampsScreen = document.getElementById('stamps-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBar = document.getElementById('feedback-bar');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackSub = document.getElementById('feedback-sub');
+        const nextBtn = document.getElementById('next-btn');
+        const backBtn = document.getElementById('back-btn');
+        const stampCountEl = document.getElementById('stamp-count');
+        const medalCountEl = document.getElementById('medal-count');
+        const stampPopup = document.getElementById('stamp-popup');
+        const medalsContainer = document.getElementById('medals-container');
+
+        // --- 初始化 ---
+        function updateStatsUI() {
+            stampCountEl.innerText = stamps;
+            medalCountEl.innerText = medals;
+        }
+
+        // --- 頁面切換 ---
+        function startGame(mode) {
+            currentMode = mode;
+            streak = 0;
+            homeScreen.style.display = 'none';
+            stampsScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            feedbackBar.style.display = 'none';
+            backBtn.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function goHome() {
+            homeScreen.style.display = 'block';
+            gameScreen.style.display = 'none';
+            stampsScreen.style.display = 'none';
+            feedbackBar.style.display = 'none';
+            backBtn.classList.add('hidden');
+            updateStatsUI();
+        }
+
+        function showStamps() {
+            homeScreen.style.display = 'none';
+            stampsScreen.style.display = 'block';
+            backBtn.classList.remove('hidden');
+            renderMedals();
+        }
+
+        // --- 題目邏輯 ---
+        function loadQuestion() {
+            const randomIndex = Math.floor(Math.random() * wordData.length);
+            currentQuestion = wordData[randomIndex];
+
+            // 隨機決定題型：0-33% 看假名選圖，33-66% 看漢字選假名，66-100% 看假名選漢字
+            const typeRand = Math.random();
+            if (typeRand < 0.33) {
+                currentQuestionType = 'hiragana_to_image';
+                questionText.innerText = currentQuestion.hiragana;
+                renderOptions('image');
+            } else if (typeRand < 0.66) {
+                currentQuestionType = 'kanji_to_hiragana';
+                questionText.innerText = currentQuestion.kanji;
+                renderOptions('hiragana');
+            } else {
+                currentQuestionType = 'hiragana_to_kanji';
+                questionText.innerText = currentQuestion.hiragana;
+                renderOptions('kanji');
+            }
+            
+            feedbackBar.style.display = 'none';
+            nextBtn.disabled = true;
+        }
+
+        function renderOptions(type) {
+            optionsContainer.innerHTML = '';
+            
+            let options = [currentQuestion];
+            while (options.length < 4) {
+                const randomWord = wordData[Math.floor(Math.random() * wordData.length)];
+                if (!options.find(o => o.kanji === randomWord.kanji)) {
+                    options.push(randomWord);
+                }
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(option => {
+                const card = document.createElement('div');
+                card.className = 'option-card';
+                
+                if (type === 'image') {
+                    // 只有圖片 (不顯示文字)
+                    card.innerHTML = `<span style="font-size: 50px;">${option.emoji}</span>`;
+                } else if (type === 'hiragana') {
+                    card.innerText = option.hiragana;
+                } else if (type === 'kanji') {
+                    card.innerText = option.kanji;
+                }
+
+                card.onclick = () => checkAnswer(card, option, type);
+                optionsContainer.appendChild(card);
+            });
+        }
+
+        function checkAnswer(selectedCard, selectedOption, type) {
+            if (feedbackBar.style.display === 'flex') return;
+
+            const isCorrect = selectedOption.kanji === currentQuestion.kanji;
+
+            Array.from(optionsContainer.children).forEach(c => c.style.pointerEvents = 'none');
+
+            if (isCorrect) {
+                selectedCard.classList.add('correct');
+                feedbackText.innerText = '正確！ 🎉 Correct!';
+                feedbackText.className = 'feedback-text';
+                feedbackSub.innerText = `${currentQuestion.kanji} (${currentQuestion.hiragana})`;
+                streak++;
+                
+                if (currentMode === 'practice' && streak > 0 && streak % 10 === 0) {
+                    giveStamp();
+                }
+            } else {
+                selectedCard.classList.add('wrong');
+                feedbackText.innerText = '可惜... Incorrect';
+                feedbackText.className = 'feedback-text error';
+                feedbackSub.innerText = `正確答案是 ${currentQuestion.kanji} (${currentQuestion.hiragana})`;
+                streak = 0; 
+                
+                Array.from(optionsContainer.children).forEach(c => {
+                    if (type === 'image') {
+                         if (c.innerHTML.includes(currentQuestion.emoji)) c.classList.add('correct');
+                    } else if (type === 'hiragana') {
+                         if (c.innerText === currentQuestion.hiragana) c.classList.add('correct');
+                    } else if (type === 'kanji') {
+                         if (c.innerText === currentQuestion.kanji) c.classList.add('correct');
+                    }
+                });
+            }
+
+            feedbackBar.style.display = 'flex';
+            nextBtn.disabled = false;
+        }
+
+        nextBtn.onclick = () => {
+            loadQuestion();
+        };
+
+        // --- 獎勵邏輯 ---
+        function giveStamp() {
+            stamps++;
+            localStorage.setItem('jp_game_stamps_trad', stamps);
+            updateStatsUI();
+            
+            stampPopup.style.display = 'block';
+            setTimeout(() => {
+                stampPopup.style.display = 'none';
+            }, 1500);
+
+            if (stamps >= 10) {
+                stamps -= 10;
+                medals++;
+                localStorage.setItem('jp_game_stamps_trad', stamps);
+                localStorage.setItem('jp_game_medals_trad', medals);
+                updateStatsUI();
+                setTimeout(() => {
+                    alert("恭喜！集齊10個印章，獲得了一個新的角色貼紙獎章！去『我的獎章』看看吧！\nCongratulations! You earned a new sticker medal!");
+                }, 500);
+            }
+        }
+
+        function renderMedals() {
+            medalsContainer.innerHTML = '';
+            const characters = ['🐱', '🐶', '🐰', '🐻', '🐼', '🦊', '🐸', '🐧', '🦁', '🐯'];
+            
+            for (let i = 0; i < 10; i++) {
+                const medalDiv = document.createElement('div');
+                medalDiv.className = 'medal-item';
+                
+                const isUnlocked = i < medals;
+                if (isUnlocked) medalDiv.classList.add('unlocked');
+
+                medalDiv.innerHTML = `
+                    <div class="medal-icon">${isUnlocked ? characters[i % characters.length] : '?'}</div>
+                    <div class="medal-name">${isUnlocked ? '已解鎖 / Unlocked' : '未解鎖 / Locked'}</div>
+                `;
+                medalsContainer.appendChild(medalDiv);
+            }
+        }
+
+        // --- 初始化介面 ---
+        updateStatsUI();
+        backBtn.onclick = goHome;
+
+        document.addEventListener('mousedown', function(e) {
+            if (e.detail > 1) {
+                e.preventDefault();
+            }
+        }, false);
+    </script>
+</body>
+</html>
