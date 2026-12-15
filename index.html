@@ -372,7 +372,7 @@
             { kanji: '靴', hiragana: 'くつ', emoji: '👟' },
             { kanji: '声', hiragana: 'こえ', emoji: '🗣️' }, 
             // 第3組
-            { kanji: '椅子', hiragana: 'いす', emoji: '🪑' },
+            { kanji: '椅子', hiragana: 'いす', emoji: '💺' }, // 改用座椅圖標，與桌子區分
             { kanji: '傘', hiragana: 'かさ', emoji: '☂️' },
             { kanji: '汗', hiragana: 'あせ', emoji: '💧' }, 
             { kanji: '寿司', hiragana: 'すし', emoji: '🍣' },
@@ -384,7 +384,7 @@
             { kanji: '一', hiragana: 'いち', emoji: '1️⃣' },
             { kanji: '糸', hiragana: 'いと', emoji: '🧵' },
             { kanji: '太鼓', hiragana: 'たいこ', emoji: '🥁' },
-            { kanji: '机', hiragana: 'つくえ', emoji: '🪵' },
+            { kanji: '机', hiragana: 'つくえ', emoji: '🪑' }, // 改為明確的家具/桌子代表圖標
             // 第5組
             { kanji: '蟹', hiragana: 'かに', emoji: '🦀' },
             { kanji: '猫', hiragana: 'ねこ', emoji: '🐱' },
@@ -492,7 +492,6 @@
             const randomIndex = Math.floor(Math.random() * wordData.length);
             currentQuestion = wordData[randomIndex];
 
-            // 隨機決定題型：0-33% 看假名選圖，33-66% 看漢字選假名，66-100% 看假名選漢字
             const typeRand = Math.random();
             if (typeRand < 0.33) {
                 currentQuestionType = 'hiragana_to_image';
@@ -529,7 +528,7 @@
                 card.className = 'option-card';
                 
                 if (type === 'image') {
-                    // 只有圖片 (不顯示文字)
+                    // 圖片選項：明確顯示 emoji
                     card.innerHTML = `<span style="font-size: 50px;">${option.emoji}</span>`;
                 } else if (type === 'hiragana') {
                     card.innerText = option.hiragana;
